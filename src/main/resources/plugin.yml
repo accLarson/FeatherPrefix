@@ -9,5 +9,5 @@ commands:
   prefix:
     description: View prefix chart and check current hours.
 permissions:
-  feather.prefix.track:
-    default: false
+  feather.prefix.bypass:
+    default: op

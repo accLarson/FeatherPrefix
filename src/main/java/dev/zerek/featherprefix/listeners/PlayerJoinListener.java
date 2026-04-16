@@ -16,7 +16,7 @@ public class PlayerJoinListener implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        if (event.getPlayer().hasPermission("feather.prefix.track")) {
+        if (!event.getPlayer().hasPermission("feather.prefix.bypass")) {
             int minutes = event.getPlayer().getStatistic(Statistic.PLAY_ONE_MINUTE) / 20 / 60;
             plugin.getPrefixManager().ensureCorrectPrefix(event.getPlayer(), minutes);
         }

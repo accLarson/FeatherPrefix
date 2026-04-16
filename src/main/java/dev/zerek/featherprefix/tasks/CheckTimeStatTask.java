@@ -22,7 +22,7 @@ public class CheckTimeStatTask implements Runnable {
     @Override
     public void run() {
         plugin.getServer().getOnlinePlayers().stream()
-            .filter(p -> p.hasPermission("feather.prefix.track"))
+            .filter(p -> !p.hasPermission("feather.prefix.bypass"))
             .forEach(p -> {
                 int minutes = p.getStatistic(Statistic.PLAY_ONE_MINUTE) / 20 / 60;
                 plugin.getPrefixManager().ensureCorrectPrefix(p, minutes);
