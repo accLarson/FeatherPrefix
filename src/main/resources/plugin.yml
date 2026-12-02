@@ -1,7 +1,7 @@
 name: FeatherPrefix
 version: '${version}'
 main: dev.zerek.featherprefix.FeatherPrefix
-api-version: '26.1'
+api-version: '26.3'
 depend: [ LuckPerms ]
 authors: [ Zerek ]
 description: Display roman numeral prefixes based on time played.
