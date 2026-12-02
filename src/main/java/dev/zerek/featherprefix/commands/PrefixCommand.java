@@ -5,6 +5,7 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.md_5.bungee.api.ChatColor;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -30,20 +31,33 @@ public class PrefixCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-
-        if (sender instanceof Player) {
-            if (args.length == 0){
-                displayChart(sender);
-                displayHours((Player) sender, (Player) sender);
-            } else {
-                Player player = plugin.getServer().getPlayer(args[0]);
-                if ( !( player == null ) && player.isOnline() && !isVanished(player) && !player.hasPermission("group.administrator")){
-                    displayChart(sender);
-                    displayHours((Player) sender, player);
-                } else sender.sendMessage(ChatColor.of("#E4453A") + "Player not found");
-            }
+        if (!(sender instanceof Player)) {
+            displayChart(sender);
+            return true;
         }
-        else displayChart(sender);
+        Player requester = (Player) sender;
+
+        if (args.length == 0) {
+            displayChart(requester);
+            displayHours(requester, requester, true);
+            return true;
+        }
+
+        Player online = plugin.getServer().getPlayerExact(args[0]);
+        if (online != null) {
+            displayChart(requester);
+            displayHours(requester, online, !isVanished(online));
+            return true;
+        }
+
+        OfflinePlayer offline = plugin.getServer().getOfflinePlayer(args[0]);
+        if (!offline.hasPlayedBefore()) {
+            requester.sendMessage(ChatColor.of("#E4453A") + "Player not found");
+            return true;
+        }
+
+        displayChart(requester);
+        displayHours(requester, offline, false);
         return true;
     }
 
@@ -52,10 +66,14 @@ public class PrefixCommand implements CommandExecutor {
         s.sendMessage(MiniMessage.miniMessage().deserialize("<#656b96>Hours<gray>: <#949bd1>1  8  20  45  90  170  320  580  1090  2k   5k   15k"));
     }
 
-    public void displayHours(Player requester, Player p){
+    public void displayHours(Player requester, OfflinePlayer p, boolean showMinutes){
         int totalMinutes = p.getStatistic(Statistic.PLAY_ONE_MINUTE)/20/60;
         int hours = totalMinutes / 60;
-        int minutes = totalMinutes % 60;
-        requester.sendMessage(ChatColor.of("#949bd1") + p.getName() + ChatColor.of("#656b96") + " Time: " + ChatColor.of("#949bd1") + hours + " hour(s) " + minutes + " minute(s)");
+        String primary = ChatColor.of("#949bd1").toString();
+        String secondary = ChatColor.of("#656b96").toString();
+        String time = showMinutes
+                ? primary + hours + " hour(s) " + (totalMinutes % 60) + " minute(s)"
+                : primary + hours + " hour(s) " + secondary + "(offline)";
+        requester.sendMessage(primary + p.getName() + secondary + " Time: " + time);
     }
 }
